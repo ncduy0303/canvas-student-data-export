@@ -17,6 +17,10 @@ import dateutil.parser
 import jsonpickle
 import requests
 import yaml
+from colorama import Fore, Style, init
+
+# Initialize colorama for cross-platform color support
+init(autoreset=True)
 
 # Canvas API Error Handling Utility
 class CanvasErrorHandler:
@@ -409,9 +413,9 @@ def findCourseModules(course, course_view):
                             if not os.path.exists(module_file_path):
                                 module_file.download(module_file_path)
                                 extraction_stats.files_downloaded += 1
-                                print(f"        Downloaded: {module_file.display_name}")
+                                print(f"        {Fore.GREEN}✓ Downloaded: {module_file.display_name}")
                             else:
-                                print(f"        File already exists: {module_file.display_name}")
+                                print(f"        {Fore.YELLOW}○ Already exists: {module_file.display_name}")
                         except Exception as e:
                             error_type, message = CanvasErrorHandler.handle_canvas_exception(
                                 e, "module file download"
@@ -474,13 +478,13 @@ def downloadCourseFiles(course, course_view):
                 try:
                     file.download(dl_path)
                     extraction_stats.files_downloaded += 1
-                    print(f"      ✓ Saved: {file.display_name}")
+                    print(f"      {Fore.GREEN}✓ Saved: {file.display_name}")
                 except Exception as e:
                     error_type, message = CanvasErrorHandler.handle_canvas_exception(e, f"file download for {file.display_name}")
                     CanvasErrorHandler.log_error(error_type, message, verbose=args.verbose)
                     extraction_stats.error_count += 1
             else:
-                print(f"      ✓ Already exists: {file.display_name}")
+                print(f"      {Fore.YELLOW}○ Already exists: {file.display_name}")
 
     except Exception as e:
         error_type, message = CanvasErrorHandler.handle_canvas_exception(
@@ -522,12 +526,12 @@ def download_submission_attachments(course, course_view):
                         with open(filepath, 'wb') as f:
                             f.write(r.content)
                         extraction_stats.attachments_downloaded += 1
-                        print(f"      ✓ Saved: {attachment.filename}")
+                        print(f"      {Fore.GREEN}✓ Saved: {attachment.filename}")
                     except Exception as e:
-                        print(f"      ❌ Failed to download {attachment.filename}: {e}")
+                        print(f"      {Fore.RED}❌ Failed to download {attachment.filename}: {e}")
                         extraction_stats.error_count += 1
                 else:
-                    print(f"      ✓ Already exists: {attachment.filename}")
+                    print(f"      {Fore.YELLOW}○ Already exists: {attachment.filename}")
 
 
 def getCoursePageUrls(course):
@@ -913,7 +917,9 @@ def getCourseView(course):
     # Course name
     course_view.name = course.name if hasattr(course, "name") else ""
 
-    print(f"Working on: {course_view.term}: {course_view.name}")
+    print(f"{Fore.CYAN}{'='*60}")
+    print(f"{Fore.CYAN}Working on: {course_view.term}: {course_view.name}")
+    print(f"{Fore.CYAN}{'='*60}")
 
     # Track HTML pages saved per course
     html_pages_saved_in_course = 0
@@ -980,17 +986,17 @@ def _download_page_if_not_exists(url, output_path, cookies_path, additional_args
         try:
             download_page(url, cookies_path, output_dir, filename, additional_args, verbose)
             extraction_stats.html_pages_downloaded += 1
-            print(f"      ✓ Saved: {filename}")
+            print(f"      {Fore.GREEN}✓ Saved: {filename}")
             return True
         except Exception as e:
-            print(f"      ❌ Failed: {e}")
+            print(f"      {Fore.RED}❌ Failed: {e}")
             extraction_stats.error_count += 1
             if "Authentication failed" in str(e):
-                print("      Stopping all subsequent HTML downloads.")
+                print(f"      {Fore.RED}Stopping all subsequent HTML downloads.")
                 stop_html_downloads = True
             return False
     else:
-        print(f"      ✓ Already exists: {filename}")
+        print(f"      {Fore.YELLOW}○ Already exists: {filename}")
         return True # Return True because the file exists, which is a success condition for the caller
 
 def downloadCourseHTML(api_url, cookies_path, verbose=False):
@@ -1278,7 +1284,7 @@ if __name__ == "__main__":
     # Test the connection and API key
     try:
         user = canvas.get_current_user()
-        print(f"Successfully authenticated as: {user.name} (ID: {user.id})")
+        print(f"{Fore.GREEN}✓ Successfully authenticated as: {user.name} (ID: {user.id})")
         if user.id != USER_ID:
             print(f"Warning: Authenticated user ID ({user.id}) does not match configured USER_ID ({USER_ID})")
     except Exception as e:
@@ -1308,7 +1314,7 @@ if __name__ == "__main__":
             response.raise_for_status()
             favorite_courses = response.json()
             favorite_course_ids = {course['id'] for course in favorite_courses}
-            print(f"Found {len(favorite_course_ids)} favorite courses\n")
+            print(f"{Fore.CYAN}Found {len(favorite_course_ids)} favorite courses\n")
         except requests.exceptions.RequestException as e:
             print(f"Warning: Failed to fetch favorite courses: {e}")
             print("Continuing with all courses...\n")
@@ -1403,5 +1409,7 @@ if __name__ == "__main__":
     extraction_stats.json_files_created += 1
     print(f"Combined JSON data exported to: {all_output_path}")
 
-    print("\nProcess complete. All canvas data exported!")
+    print(f"\n{Fore.GREEN}{'='*60}")
+    print(f"{Fore.GREEN}Process complete! All canvas data exported successfully.")
+    print(f"{Fore.GREEN}{'='*60}")
     print(extraction_stats.summary(DL_LOCATION, singlefile_enabled=args.singlefile))
