@@ -97,6 +97,8 @@ COOKIES_PATH: ./cookies.txt
 # COURSES_TO_SKIP:
 #   - 12345
 #   - 67890
+# (Optional) Set to true to only export courses marked as favorites on Canvas.
+# ONLY_FAVORITES: false
 ```
 
 ### Finding Your Credentials
@@ -108,6 +110,7 @@ COOKIES_PATH: ./cookies.txt
 -   **`CHROME_PATH`** (Optional): The script attempts to auto-detect Chrome/Chromium on Windows, macOS, and Linux. If it fails, you can specify the path here.
 -   **`SINGLEFILE_TIMEOUT`** (Optional): Maximum time in seconds to wait for SingleFile to capture a single HTML page. Default is `60` seconds. If you have a slow connection or a busy computer and see "Capture timeout" errors, increase this value.
 -   **`COURSES_TO_SKIP`** (Optional): A list of course IDs to exclude from the export. To find a course ID, go to the course's homepage and look at the URL for the number that follows `/courses/`.
+-   **`ONLY_FAVORITES`** (Optional): Set to `true` to only export courses that you have marked as favorites on Canvas. Default is `false`. This option filters courses from the Canvas dashboard favorites list.
 
 ## Running the Exporter
 

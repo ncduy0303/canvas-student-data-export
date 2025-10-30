@@ -1253,6 +1253,7 @@ if __name__ == "__main__":
     # Use .get() to safely access optional/conditionally required keys
     COOKIES_PATH = creds.get("COOKIES_PATH", "")
     COURSES_TO_SKIP = creds.get("COURSES_TO_SKIP", [])
+    ONLY_FAVORITES = creds.get("ONLY_FAVORITES", False)
 
     chrome_path_override = creds.get("CHROME_PATH")
     if chrome_path_override:
@@ -1295,6 +1296,24 @@ if __name__ == "__main__":
  
     all_courses_views = []
 
+    # Get favorite course IDs if ONLY_FAVORITES is enabled
+    favorite_course_ids = set()
+    if ONLY_FAVORITES:
+        print("Fetching favorite courses...\n")
+        try:
+            response = requests.get(
+                f"{API_URL}/api/v1/users/self/favorites/courses",
+                headers={"Authorization": f"Bearer {API_KEY}"}
+            )
+            response.raise_for_status()
+            favorite_courses = response.json()
+            favorite_course_ids = {course['id'] for course in favorite_courses}
+            print(f"Found {len(favorite_course_ids)} favorite courses\n")
+        except requests.exceptions.RequestException as e:
+            print(f"Warning: Failed to fetch favorite courses: {e}")
+            print("Continuing with all courses...\n")
+            ONLY_FAVORITES = False
+
     print("Getting list of all courses\n")
     courses_list = [
         canvas.get_courses(enrollment_state = "active", include="term"),
@@ -1311,6 +1330,10 @@ if __name__ == "__main__":
     for courses in courses_list:
         for course in courses:
             if course.id in skip or not hasattr(course, "name") or not hasattr(course, "term"):
+                continue
+            
+            # Skip non-favorite courses if ONLY_FAVORITES is enabled
+            if ONLY_FAVORITES and course.id not in favorite_course_ids:
                 continue
             
             html_pages_saved_in_course = 0
